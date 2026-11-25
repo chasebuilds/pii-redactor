@@ -1,0 +1,13 @@
+customer_id,Full name,Email,Phone,Date of birth,Notes
+C1001,[NAME_1],[EMAIL_1],[PHONE_1],[DOB_1],"Note from call: MARIA LARKSPURROW about the order. Birthday - [DOB_2]. call back on [PHONE_2], appointment on 3/28/2026. SSN [SSN_1], e-mail: [EMAIL_2], Spouse ines penwarden,"
+C1002,[NAME_2],[EMAIL_3],[PHONE_3],[DOB_3],"Visit by [NAME_3]. invoice INV-2022-9430, qty 39 - ss# [SSN_2] - appointment on 2/15/2026, lives at PO Box 985, Brookvale, KY 41501 - cc [NAME_4]. Card on file [CARD_1]"
+C1003,[NAME_5],[EMAIL_4],[PHONE_4],[DOB_4],"Re: Ms. [NAME_6] about the order. SSN [SSN_3]. invoice INV-2022-1815, qty 39, reach them at ms..ashgrove at example dot com  Order #1296-4201-3513-8471; CC: [CARD_2]; Phone [PHONE_5];"
+C1004,[NAME_7],[EMAIL_5],[PHONE_6],[DOB_5],Re: [NAME_8]. mail to [ADDRESS_1]; Card on file [CARD_3]. call back on [PHONE_7]  e-mail: [EMAIL_6] - SSN [SSN_4] - DOB: [DOB_6];
+C1005,[NAME_9],[EMAIL_7],[PHONE_8],[DOB_7],"Note from call: Bodhi Okonkwo-Bell asked for a callback. see the [NAME_10] notes. room 446, floor 4. SSN [SSN_5], Email [EMAIL_8] - paid with card [CARD_4]. Phone 6065550141;"
+C1006,[NAME_2],[EMAIL_9],[PHONE_9],[DOB_8],"Spoke with mateo hollisford asked for a callback. Card on file [CARD_5]. reach them at [EMAIL_10]. appointment on 5/17/2026 - ss# [SSN_6], DOB: [DOB_9]; tracking 1Z7359693406940315;"
+C1007,[NAME_11],[EMAIL_11],[PHONE_10],[DOB_10],"Note from call: [NAME_12]. appointment on 5/23/2026. Email [EMAIL_12]; CC: [CARD_6]; born on [DOB_11]  referred by [NAME_13], Ship to [ADDRESS_2] -"
+C1008,[NAME_14],[EMAIL_13],[PHONE_11],[DOB_12],"Re: O'Brannick, Ethan called twice today; call back on [PHONE_12]  Card on file [CARD_7]. id 942217923 - invoice INV-2025-1640, qty 17, Order #2218-4787-5953-2091, manager is Leilani Penwarden."
+C1009,[NAME_1],[EMAIL_14],[PHONE_13],[DOB_13],"Spoke with oscar marchbank called twice today; Spouse Ravi M. O'Brannick; Address: [ADDRESS_3] - call back on [PHONE_14]. DOB: [DOB_14]. ss# [SSN_7]. CC: [CARD_8],"
+C1010,[NAME_15],[EMAIL_15],[PHONE_15],[DOB_15],Note from call: Mrs. [NAME_16] asked for a callback. paid with card [CARD_9]. tracking 1Z8857534380223674 - referred by [NAME_17]; cell: [PHONE_16] - reach them at [EMAIL_16]; ss# [SSN_8];
+C1011,[NAME_18],[EMAIL_17],[PHONE_17],[DOB_16],"Visit by Marchbank, Mateo about the order. Ship to [ADDRESS_4]  part no. 151-84-8970 - Spouse [NAME_19]  cell: [PHONE_18] - DOB: [DOB_17], Order #0873-8885-3249-5081 -"
+C1012,[NAME_2],[EMAIL_18],[PHONE_19],[DOB_18],"Spoke with Mrs. [NAME_20] called twice today; appointment on 4/20/2026; Tel. [PHONE_20], id 934471992, reach them at [EMAIL_19], CC: [CARD_10]. referred by martin larkspurrow."

@@ -1,0 +1,7 @@
+{
+  "title": "PII Redactor: Find and mask personal info offline | Chase Builds",
+  "description": "Mask names, emails, phones, SSNs, card numbers, addresses and birth dates in CSV, Excel, text and PDF files, with a review sheet. Runs in your browser.",
+  "url": "https://chasebuilds.github.io/pii-redactor/",
+  "image": "docs/demo.png",
+  "repo": "pii-redactor"
+}
