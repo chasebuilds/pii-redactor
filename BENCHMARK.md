@@ -11,8 +11,8 @@ are not: order numbers with 16 digits, part numbers shaped like an SSN, appointm
 numbers, capitalized phrases that start with a first name ("Grace Period", "April Showers sale"),
 tracking numbers. Every value is invented; see the generator's docstring.
 
-About a tenth of the plants are written in ways the rules are not built to catch (lowercase names,
-"Lastname, First", spelled-out emails, unlabelled 9-digit numbers, PO boxes, a date with no birth
+Some plants are written in ways the rules are not built to catch (lowercase names,
+first names outside the built-in list, spelled-out emails, unlabelled 9-digit numbers, PO boxes, a date with no birth
 keyword). They stay in the counts, so recall below is what you would see on text like this, not on
 clean text.
 
@@ -22,25 +22,35 @@ A finding is correct when its kind matches the planted kind and the spans overla
 
 | Kind | Planted | Found correctly | Recall | False alarms | Precision |
 |---|---:|---:|---:|---:|---:|
-| NAME | 3,330 | 1,865 | 56.0% | 388 | 82.8% |
+| NAME | 3,330 | 2,172 | 65.2% | 62 | 97.2% |
 | EMAIL | 1,366 | 1,292 | 94.6% | 0 | 100.0% |
 | PHONE | 1,359 | 1,217 | 89.6% | 0 | 100.0% |
 | SSN | 1,328 | 1,127 | 84.9% | 0 | 100.0% |
 | CARD | 1,296 | 1,296 | 100.0% | 62 | 95.4% |
 | ADDRESS | 1,347 | 1,064 | 79.0% | 0 | 100.0% |
 | DOB | 1,324 | 1,137 | 85.9% | 0 | 100.0% |
-| **All** | 11,350 | 8,998 | **79.3%** | 450 | **95.2%** |
+| **All** | 11,350 | 9,305 | **82.0%** | 124 | **98.7%** |
 
-On the forms the rules are written for (leaving out the expected-miss forms and first names outside the list): 8,997 of 8,997 found (100.0%).
+On the forms the rules are written for (leaving out the expected-miss forms and first names outside the list): 9,305 of 9,305 found (100.0%).
 
-Speed: 3.20 million characters per second (434,898 characters in 0.14 s, one core).
+Same 2,000-note size on seeds the rules were not tuned on:
+
+| Seed | Name recall | Name precision | All recall | All precision |
+|---:|---:|---:|---:|---:|
+| 1 | 65.7% | 97.7% | 82.4% | 98.8% |
+| 2 | 67.0% | 97.0% | 82.4% | 98.7% |
+| 3 | 65.2% | 97.2% | 82.2% | 98.8% |
+
+Speed: 2.78 million characters per second (434,898 characters in 0.16 s, one core).
 
 ## Recall by how the value was written
 
 | Kind | How it was written | Found | Planted | Recall |
 |---|---|---:|---:|---:|
-| NAME | Lastname, First (expected miss) | 1 | 266 | 0.4% |
-| NAME | all caps (expected miss) | 0 | 210 | 0.0% |
+| NAME | Lastname, First | 158 | 158 | 100.0% |
+| NAME | Lastname, First (first name not in list) | 0 | 108 | 0.0% |
+| NAME | all caps | 150 | 150 | 100.0% |
+| NAME | all caps (first name not in list) | 0 | 60 | 0.0% |
 | NAME | all lowercase (expected miss) | 0 | 304 | 0.0% |
 | NAME | first initial last | 335 | 335 | 100.0% |
 | NAME | first initial last (first name not in list) | 0 | 167 | 0.0% |
@@ -79,18 +89,20 @@ Speed: 3.20 million characters per second (434,898 characters in 0.14 s, one cor
 
 | Kind | What it fired on (digits shown as 9) | Times |
 |---|---|---:|
-| NAME | `Martin Luther` | 62 |
 | NAME | `April Showers` | 57 |
-| NAME | `Grace Period` | 57 |
-| NAME | `Rose Garden` | 56 |
+| NAME | `Email` | 2 |
+| NAME | `Spouse` | 1 |
+| NAME | `Contact` | 1 |
 | CARD | `9999-9999-9999-9999` | 62 |
 
 ## Limits
 
-- Names are found by a list of about 240 common US first names plus a capitalized word after it,
-  by a title (Mr., Ms., Dr.), or by a field label (`Name:`, `Customer:`). A first name outside the
-  list with no title or label is missed, and so are lowercase or all-caps names and "Lastname, First".
-  A capitalized phrase that starts with a listed first name ("April Showers") is a false alarm.
+- Names are found by a list of about 240 common US first names, in three shapes: "First Last",
+  "LAST, FIRST" in capitals (all caps) and "Last, First"; or by a title (Mr., Ms., Dr.) or a field
+  label (`Name:`, `Customer:`). A first name outside the list with no title or label is missed, and so
+  are lowercase names. A pair is skipped when the second word is a place, business or calendar word
+  ("Grace Period", "Patrick Street", "Martin Luther"). A capitalized phrase that starts with a listed
+  first name and ends in some other word ("April Showers") is still a false alarm.
 - Phone numbers are US formats with separators. Ten digits in a row are not flagged, to avoid
   catching order and account numbers.
 - An SSN-shaped number (3-2-4 digits) is flagged unless a word like "part no.", "model", "order"

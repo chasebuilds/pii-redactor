@@ -59,7 +59,33 @@ TITLE_NAME = re.compile(r"\b(?:Mr|Mrs|Ms|Mx|Dr|Prof)\.?\s+((?:[A-Z][a-z'-]+\s?){
 LABEL_NAME = re.compile(r"\b(?i:name|patient|customer|client|contact|employee|tenant|applicant)\s*:\s*"
                         r"((?:[A-Z][a-z'-]+)(?:\s+[A-Z]\.)?(?:\s+[A-Z][a-z'-]+){1,2})")
 CAP_WORD = re.compile(r"\b[A-Z][a-z'-]+\b")
-SURNAME_AFTER = re.compile(r"(?:\s+[A-Z]\.)?\s+(?:Mc|Mac|O')?[A-Z][a-z'-]+\b")
+SURNAME_AFTER = re.compile(r"(?:\s+[A-Z]\.)?\s+((?:Mc|Mac|O')?[A-Z][a-z'-]+)\b")
+CAPS_PAIR = re.compile(r"\b([A-Z]{2,})(?:\s+[A-Z]\.)?\s+([A-Z][A-Z'-]{1,})\b")
+LAST_COMMA_FIRST = re.compile(r"\b((?:Mc|Mac|O')?[A-Z][a-z'-]+),\s+([A-Z][a-z'-]+)\b")
+
+def _words(text: str) -> frozenset[str]:
+    return frozenset(text.split())
+
+
+# A word after a first name that makes the pair a thing, a place or an event, not a person:
+# "Grace Period", "Will Call", "Rose Garden", "Patrick Street". Checked case-insensitively.
+NOT_SURNAME = _words(
+    """period call down sale sales day days week month year street st road rd avenue ave lane drive
+    boulevard way court place square station garden gardens market plaza mall center centre park
+    hall church chapel school college university academy hospital clinic bank group company co inc
+    llc ltd corp fund foundation trust county city town village lake river valley bay beach island
+    mountain hills hill creek falls springs bridge tower house hotel inn cafe restaurant bar grill
+    store shop library museum theater theatre airport port harbor stadium arena field fields
+    luther king jr sr ii iii iv monday tuesday wednesday thursday friday saturday sunday
+    january february march april may june july august september october november december
+    christmas easter morning evening night""")
+# Words that can start a "Word, Firstname" run without being a surname.
+NOT_LASTNAME = _words(
+    """yes no hi hello hey dear thanks thank ok okay please sorry also and but or so then well note
+    spouse cc re fwd fw attn attention from to sent subject regards cheers best sincerely today
+    tomorrow yesterday monday tuesday wednesday thursday friday saturday sunday mr mrs ms dr""")
+# All-caps words that are codes, not names.
+NOT_CAPS_NAME = _words("llc inc ltd usa us uk id ssn dob po ok na tbd asap fyi cc re apt ste")
 
 
 # Words just before a 3-2-4 number that mark it as a product or document code, not an SSN.
@@ -120,8 +146,16 @@ def find(text: str, kinds: tuple[str, ...] = KINDS) -> list[Finding]:
     for m in CAP_WORD.finditer(text):
         if m.group().lower() in FIRST_NAMES:
             tail = SURNAME_AFTER.match(text, m.end())
-            if tail:
+            if tail and tail.group(1).lower() not in NOT_SURNAME:
                 add("NAME", m.start(), tail.end(), "known first name + capitalized surname", "medium")
+    for m in CAPS_PAIR.finditer(text):
+        first, last = m.group(1).lower(), m.group(2).lower()
+        if first in FIRST_NAMES and last not in NOT_CAPS_NAME and last not in NOT_SURNAME:
+            add("NAME", m.start(), m.end(), "known first name + surname, all caps", "medium")
+    for m in LAST_COMMA_FIRST.finditer(text):
+        last, first = m.group(1).lower(), m.group(2).lower()
+        if first in FIRST_NAMES and last not in FIRST_NAMES and last not in NOT_LASTNAME and last not in NOT_SURNAME:
+            add("NAME", m.start(), m.end(), "surname, known first name", "medium")
     return resolve(out)
 
 
@@ -151,5 +185,32 @@ COLUMN_KINDS = {
 }
 
 
+# Header words that point at a kind when the exact header is not in the table above, and
+# words that cancel them ("company name", "file name" and "user name" are not personal names).
+HEADER_WORDS = (
+    ("email", "EMAIL"), ("e-mail", "EMAIL"),
+    ("ssn", "SSN"), ("social security", "SSN"),
+    ("card number", "CARD"), ("credit card", "CARD"), ("card no", "CARD"),
+    ("date of birth", "DOB"), ("birth date", "DOB"), ("birthdate", "DOB"), ("dob", "DOB"),
+    ("phone", "PHONE"), ("mobile", "PHONE"), ("cell", "PHONE"), ("telephone", "PHONE"), ("fax", "PHONE"),
+    ("address", "ADDRESS"),
+    ("first name", "NAME"), ("last name", "NAME"), ("full name", "NAME"), ("given name", "NAME"),
+    ("family name", "NAME"), ("middle name", "NAME"), ("surname", "NAME"), ("name", "NAME"),
+)
+NOT_PERSON_HEADER = ("company", "business", "file", "user", "product", "item", "street name", "domain",
+                     "host", "brand", "account name", "project", "team", "org", "vendor", "store")
+
+
 def column_kind(header: str) -> str | None:
-    return COLUMN_KINDS.get(re.sub(r"[\s_\-.]", "", header.strip().lower()))
+    exact = COLUMN_KINDS.get(re.sub(r"[\s_\-.]", "", header.strip().lower()))
+    if exact:
+        return exact
+    words = " ".join(re.sub(r"[_\-.]", " ", re.sub(r"([a-z])([A-Z])", r"\1 \2", header)).lower().split())
+    for key, kind in HEADER_WORDS:
+        if re.search(rf"\b{re.escape(key)}\b", words):
+            if kind == "NAME" and any(n in words for n in NOT_PERSON_HEADER):
+                return None
+            if kind == "ADDRESS" and ("email" in words or "ip" in words.split() or "web" in words):
+                return None
+            return kind
+    return None

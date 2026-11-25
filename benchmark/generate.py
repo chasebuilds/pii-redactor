@@ -5,7 +5,7 @@ use the 555-01xx fiction range, SSN-shaped numbers start with 9 (never issued as
 card numbers use test prefixes (4000 00, 5555 55, 3782 82) with a valid Luhn digit.
 
 Some plants are written the way real people write them and the rules are expected to miss
-(lowercase names, "Lastname, First", spelled-out emails, unlabelled 9-digit numbers, PO boxes).
+(lowercase names, first names outside the list, spelled-out emails, unlabelled 9-digit numbers, PO boxes).
 Decoys that look like personal info but are not (order numbers, part numbers, appointment
 dates, capitalized phrases) are mixed in to measure false alarms.
 """
@@ -80,8 +80,8 @@ class Gen:
         if r < 0.85:
             return f"{first.lower()} {last.lower()}", "all lowercase (expected miss)"
         if r < 0.93:
-            return f"{last}, {first}", "Lastname, First (expected miss)"
-        return f"{first.upper()} {last.upper()}", "all caps (expected miss)"
+            return f"{last}, {first}", "Lastname, First" + ("" if listed else " (first name not in list)")
+        return f"{first.upper()} {last.upper()}", "all caps" + ("" if listed else " (first name not in list)")
 
     def email(self, person: str) -> tuple[str, str]:
         user = "".join(c for c in person.lower().replace(" ", ".") if c.isalnum() or c == ".").strip(".") or "user"

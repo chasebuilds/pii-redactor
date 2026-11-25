@@ -3,5 +3,5 @@
 from pii_redactor.detect import KINDS, Finding, find
 from pii_redactor.redact import Redactor, ReviewRow
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = ["KINDS", "Finding", "Redactor", "ReviewRow", "find", "__version__"]

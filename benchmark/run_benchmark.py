@@ -19,6 +19,7 @@ from benchmark.generate import corpus
 from pii_redactor.detect import KINDS, find
 
 ROOT = Path(__file__).resolve().parent.parent
+HELD_OUT = (1, 2, 3)
 
 
 def score(seed: int, n: int) -> dict[str, object]:
@@ -75,6 +76,15 @@ def main() -> None:
     ap.add_argument("--docs", type=int, default=2000)
     a = ap.parse_args()
     res = score(a.seed, a.docs)
+    # The rules were tuned on the main seed; these seeds were not looked at while tuning.
+    held = ["| Seed | Name recall | Name precision | All recall | All precision |", "|---:|---:|---:|---:|---:|"]
+    for s in HELD_OUT:
+        h = score(s, a.docs)
+        tp, fp, fn = h["tp"], h["fp"], h["fn"]
+        assert isinstance(tp, Counter) and isinstance(fp, Counter) and isinstance(fn, Counter)
+        T, F, N = sum(tp.values()), sum(fp.values()), sum(fn.values())
+        name_r, name_p = pct(tp["NAME"], tp["NAME"] + fn["NAME"]), pct(tp["NAME"], tp["NAME"] + fp["NAME"])
+        held.append(f"| {s} | {name_r} | {name_p} | {pct(T, T + N)} | {pct(T, T + F)} |")
     by_tag = res["by_tag"]
     fp_examples = res["fp_examples"]
     assert isinstance(by_tag, dict) and isinstance(fp_examples, dict)
@@ -105,8 +115,8 @@ are not: order numbers with 16 digits, part numbers shaped like an SSN, appointm
 numbers, capitalized phrases that start with a first name ("Grace Period", "April Showers sale"),
 tracking numbers. Every value is invented; see the generator's docstring.
 
-About a tenth of the plants are written in ways the rules are not built to catch (lowercase names,
-"Lastname, First", spelled-out emails, unlabelled 9-digit numbers, PO boxes, a date with no birth
+Some plants are written in ways the rules are not built to catch (lowercase names,
+first names outside the built-in list, spelled-out emails, unlabelled 9-digit numbers, PO boxes, a date with no birth
 keyword). They stay in the counts, so recall below is what you would see on text like this, not on
 clean text.
 
@@ -115,6 +125,10 @@ A finding is correct when its kind matches the planted kind and the spans overla
 ## Result
 
 {summary}
+
+Same {res["docs"]:,}-note size on seeds the rules were not tuned on:
+
+{chr(10).join(held)}
 
 Speed: {rate:.2f} million characters per second ({res["chars"]:,} characters in {res["secs"]:.2f} s, one core).
 
@@ -128,10 +142,12 @@ Speed: {rate:.2f} million characters per second ({res["chars"]:,} characters in 
 
 ## Limits
 
-- Names are found by a list of about 240 common US first names plus a capitalized word after it,
-  by a title (Mr., Ms., Dr.), or by a field label (`Name:`, `Customer:`). A first name outside the
-  list with no title or label is missed, and so are lowercase or all-caps names and "Lastname, First".
-  A capitalized phrase that starts with a listed first name ("April Showers") is a false alarm.
+- Names are found by a list of about 240 common US first names, in three shapes: "First Last",
+  "LAST, FIRST" in capitals (all caps) and "Last, First"; or by a title (Mr., Ms., Dr.) or a field
+  label (`Name:`, `Customer:`). A first name outside the list with no title or label is missed, and so
+  are lowercase names. A pair is skipped when the second word is a place, business or calendar word
+  ("Grace Period", "Patrick Street", "Martin Luther"). A capitalized phrase that starts with a listed
+  first name and ends in some other word ("April Showers") is still a false alarm.
 - Phone numbers are US formats with separators. Ten digits in a row are not flagged, to avoid
   catching order and account numbers.
 - An SSN-shaped number (3-2-4 digits) is flagged unless a word like "part no.", "model", "order"

@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build import build  # noqa: E402
 
 # Substrings the tool's own printed summary must contain, and result tabs that must appear.
-EXPECT_LOG = ["3 file(s): 149 replacements", "medium-confidence"]
+EXPECT_LOG = ["3 file(s): 152 replacements", "medium-confidence"]
 EXPECT_TABS: list[str] = ["Review", "Summary", "customers-redacted.csv"]
 
 

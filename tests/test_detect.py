@@ -62,3 +62,43 @@ def test_column_kind() -> None:
 
 def test_only_requested_kinds() -> None:
     assert [f.kind for f in find("jo@example.com 555-010-4477", kinds=("PHONE",))] == ["PHONE"]
+
+
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("Note from call: MARIA LARKSPURROW about the order", "MARIA LARKSPURROW"),
+        ("Spoke with Fairweather, Daniel today", "Fairweather, Daniel"),
+        ("cc Penwarden, Chloe.", "Penwarden, Chloe"),
+    ],
+)
+def test_v11_name_forms(text: str, found: str) -> None:
+    assert [(f.kind, f.text) for f in find(text)] == [("NAME", found)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "the Grace Period ends Friday",
+        "pick up at Will Call",
+        "meet at Patrick Street Market",
+        "Martin Luther King Day is a holiday",
+        "Thanks, Maria",  # a greeting, not "Surname, First"
+        "MARIA LLC filed today",  # code words after an all-caps first name
+    ],
+)
+def test_v11_name_lookalikes(text: str) -> None:
+    assert [f.text for f in find(text) if f.kind == "NAME"] == []
+
+
+@pytest.mark.parametrize(
+    ("header", "kind"),
+    [
+        ("Contact Email", "EMAIL"), ("home_phone", "PHONE"), ("CellNumber", "PHONE"), ("Billing Address", "ADDRESS"),
+        ("Guardian full name", "NAME"), ("given_name", "NAME"), ("Patient DOB", "DOB"), ("cc number", "CARD"),
+        ("Credit card number", "CARD"), ("Company name", None), ("file_name", None), ("Email address", "EMAIL"),
+        ("IP address", None), ("notes", None),
+    ],
+)
+def test_header_aliases(header: str, kind: str | None) -> None:
+    assert column_kind(header) == kind
